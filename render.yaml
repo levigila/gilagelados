@@ -6,6 +6,6 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_AVIA_API_BASE_URL
-        sync: false
+        value: https://aviagestao.com.br
       - key: VITE_AVIA_STORE_SLUG
-        sync: false
+        value: gilagelados
