@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: gila-gelados
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_AVIA_API_BASE_URL
+        sync: false
+      - key: VITE_AVIA_STORE_SLUG
+        sync: false
