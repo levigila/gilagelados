@@ -46,7 +46,11 @@ O [render.yaml](./render.yaml) configura o projeto como site estático: `npm ci 
 
 ### Cadastro de pedidos
 
-O botão de finalização está isolado em `registerOrderWithAvia`. Ele ainda não envia requisição e bloqueia a abertura do WhatsApp para não simular um cadastro que não ocorreu. Para concluir, falta definir com a ÁVIA o endpoint e o contrato de criação: autenticação (se necessária), identificação do cliente, formato de itens com ID ÁVIA e quantidades, entrega/retirada, campos de endereço, retorno da taxa de entrega e formato de resposta/erros. A taxa é definida manualmente pela loja no painel da ÁVIA. O servidor da ÁVIA deve ser a autoridade para preço, estoque e taxa; o resumo mostrado pelo site é apenas uma prévia do catálogo.
+O checkout envia `POST {VITE_AVIA_API_BASE_URL}/api/publico/{slug}/pedidos` com os dados do cliente, entrega/retirada, pagamento e IDs, preços e quantidades do catálogo. A API confirma preço, estoque, subtotal e taxa; um conflito atualiza o catálogo e a sacola antes de pedir nova confirmação.
+
+Cada tentativa salva a chave de idempotência e o payload em `sessionStorage` antes do envio. Falha de rede, timeout e erro interno podem ser tentados novamente com o mesmo pedido. Após a confirmação da API, o site limpa a sacola e mostra o número do pedido e um link explícito para abrir o WhatsApp; a conversa não abre automaticamente e o pagamento não é processado pelo site. O número configurado é o WhatsApp já usado pelo site.
+
+Valide o fluxo sem criar pedidos reais com `npm test`. Execute `npm run lint` para verificar os módulos e o script da página.
 
 ## Projeto
 
@@ -56,4 +60,4 @@ O botão de finalização está isolado em `registerOrderWithAvia`. Ele ainda n�
 - `.env.example`: nomes das variáveis públicas necessárias para o catálogo da ÁVIA.
 - `dist/`: saída gerada para publicação.
 
-O catálogo, os preços e o estoque vêm da API pública da ÁVIA. A finalização no WhatsApp permanece bloqueada até a integração de criação do pedido ser definida e implementada; o site não processa pagamentos.
+O catálogo, os preços e o estoque vêm da API pública da ÁVIA. Não configure tokens ou segredos no site; variáveis `VITE_*` são incluídas no bundle público.
